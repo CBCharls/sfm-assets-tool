@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111318">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SFM Asset Tool</title>
+
+    <style>
+        @font-face {
+            font-family: "Helvetica Neue CE";
+            src: url("Helvetica Neue CE 75 Bold.ttf") format("truetype");
+            font-weight: 700;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #111318;
+            color: #fff;
+            color-scheme: dark;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            padding: 24px 18px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-family: "Helvetica Neue CE", Arial, sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .logo p {
+            margin-top: 8px;
+            color: #8d929c;
+            font-family: "Helvetica Neue CE", Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .tool-switcher {
+            position: relative;
+            display: flex;
+            gap: 6px;
+            padding: 5px;
+            margin: 25px 0;
+            background: #181b21;
+            border: 1px solid #3d424d;
+            border-radius: 12px;
+        }
+
+        .switch-indicator {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: calc(50% - 8px);
+            height: calc(100% - 10px);
+            background: #3A3C43;
+            border-radius: 8px;
+            transition: transform .25s ease;
+            pointer-events: none;
+        }
+
+        .tool-button {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            margin: 0;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #9298a3;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: color .25s;
+        }
+
+        .tool-button.active {
+            color: #fff;
+        }
+
+        .converter-title {
+            margin: 0 0 20px;
+            text-align: center;
+            font-size: 21px;
+        }
+
+        .drop-zone {
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            display: block;
+            border: 2px dashed #3d424d;
+            border-radius: 14px;
+            padding: 45px 20px;
+            text-align: center;
+            background: #181b21;
+            cursor: pointer;
+            transition: border-color .2s, background-color .2s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: #777f8f;
+            background: #1f232b;
+        }
+
+        .drop-zone:active {
+            background: #3A3C43;
+            border-color: #8a909c;
+        }
+
+        .drop-zone:focus,
+        .drop-zone:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .drop-zone h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .drop-zone p {
+            margin: 0;
+            color: #8d929c;
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            background: #181b21;
+            border-radius: 12px;
+        }
+
+        .file-name {
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .file-size {
+            color: #8d929c;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .format {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8bdc7;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #363b45;
+            border-radius: 10px;
+            background: #181b21;
+            color: white;
+            font-size: 15px;
+        }
+
+        .convert-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border: 0;
+            border-radius: 10px;
+            background: #fff;
+            color: #111318;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .convert-button:active {
+            transform: scale(.98);
+        }
+
+        .convert-button:disabled {
+            opacity: .5;
+            cursor: wait;
+        }
+
+        .status {
+            display: none;
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #181b21;
+            color: #b8bdc7;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .status.error {
+            color: #ff8585;
+        }
+
+        .status.success {
+            color: #8ee6a0;
+        }
+
+        .mdl-notice {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #181b21;
+            color: #9298a3;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="SAT_Logo.png" alt="SFM Asset Tool Logo">
+            </div>
+
+            <h1>SFM Asset Tool</h1>
+        </div>
+
+        <p>Source Engine Asset Tools</p>
+    </div>
+
+    <div class="tool-switcher">
+        <div class="switch-indicator" id="switchIndicator"></div>
+
+        <button class="tool-button active"
+                id="btnVtf"
+                data-tool="vtf"
+                type="button">
+            VTF
+        </button>
+
+        <button class="tool-button"
+                id="btnMdl"
+                data-tool="mdl"
+                type="button">
+            MDL
+        </button>
+    </div>
+
+    <h2 class="converter-title" id="converterTitle">
+        VTF Converter
+    </h2>
+
+    <label for="fileInput" class="drop-zone" id="dropZone">
+        <h2 id="dropTitle">Выберите VTF файл</h2>
+        <p id="dropDescription">• VTF •</p>
+    </label>
+
+    <input
+        type="file"
+        id="fileInput"
+        accept="*/*"
+    >
+
+    <div class="file-info" id="fileInfo">
+        <div class="file-name" id="fileName"></div>
+        <div class="file-size" id="fileSize"></div>
+    </div>
+
+    <div id="vtfPanel">
+        <div class="format">
+            <label for="formatSelect">Формат назначения</label>
+
+            <select id="formatSelect">
+                <option value="png">PNG</option>
+                <option value="jpg">JPG</option>
+                <option value="tga">TGA</option>
+            </select>
+        </div>
+
+        <button class="convert-button"
+                id="convertButton"
+                type="button">
+            КОНВЕРТИРОВАТЬ
+        </button>
+    </div>
+
+    <div class="mdl-notice" id="mdlNotice">
+        <strong>MDL Converter</strong>
+        <p>
+            Инструмент для работы с 3D-моделями.
+            Поддержка конвертации MDL будет добавлена отдельно.
+        </p>
+    </div>
+
+    <div class="status" id="status">
+        Готово к работе
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileInfo = document.getElementById("fileInfo");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+
+    const formatSelect = document.getElementById("formatSelect");
+    const convertButton = document.getElementById("convertButton");
+    const statusBox = document.getElementById("status");
+
+    const btnVtf = document.getElementById("btnVtf");
+    const btnMdl = document.getElementById("btnMdl");
+    const switchIndicator = document.getElementById("switchIndicator");
+
+    const converterTitle = document.getElementById("converterTitle");
+    const dropTitle = document.getElementById("dropTitle");
+    const dropDescription = document.getElementById("dropDescription");
+
+    const vtfPanel = document.getElementById("vtfPanel");
+    const mdlNotice = document.getElementById("mdlNotice");
+
+    let currentTool = "vtf";
+    /** @type {File | null} */
+    let selectedFile = null;
+
+    /**
+     * @param {string} message
+     * @param {string} [type]
+     */
+    function showStatus(message, type) {
+        if (!statusBox) return;
+        statusBox.style.display = "block";
+        statusBox.className = type ? "status " + type : "status";
+        statusBox.textContent = message;
+    }
+
+    /**
+     * @param {string} tool
+     */
+    function switchTool(tool) {
+        currentTool = tool;
+
+        if (btnVtf) btnVtf.classList.toggle("active", tool === "vtf");
+        if (btnMdl) btnMdl.classList.toggle("active", tool === "mdl");
+
+        if (switchIndicator) {
+            switchIndicator.style.transform =
+                tool === "mdl" ? "translateX(100%)" : "translateX(0)";
+        }
+
+        selectedFile = null;
+        if (fileInput) {
+            fileInput.value = "";
+        }
+        if (fileInfo) fileInfo.style.display = "none";
+        if (statusBox) statusBox.style.display = "none";
+
+        if (tool === "vtf") {
+            if (converterTitle) converterTitle.textContent = "VTF Converter";
+            if (dropTitle) dropTitle.textContent = "Выберите VTF файл";
+            if (dropDescription) dropDescription.textContent = "• VTF •";
+            if (vtfPanel) vtfPanel.style.display = "block";
+            if (mdlNotice) mdlNotice.style.display = "none";
+        } else {
+            if (converterTitle) converterTitle.textContent = "MDL Converter";
+            if (dropTitle) dropTitle.textContent = "Выберите MDL файл";
+            if (dropDescription) dropDescription.textContent = "• MDL •";
+            if (vtfPanel) vtfPanel.style.display = "none";
+            if (mdlNotice) mdlNotice.style.display = "block";
+        }
+    }
+
+    if (btnVtf) {
+        btnVtf.onclick = function () {
+            switchTool("vtf");
+        };
+    }
+
+    if (btnMdl) {
+        btnMdl.onclick = function () {
+            switchTool("mdl");
+        };
+    }
+
+    /**
+     * @param {number} byteCount
+     * @returns {string}
+     */
+    function formatBytes(byteCount) {
+        if (byteCount <= 0) return "0 Bytes";
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.min(sizes.length - 1, Math.floor(Math.log(byteCount) / Math.log(1024)));
+        const value = Math.round((byteCount / Math.pow(1024, i)) * 100) / 100;
+        return value + " " + sizes[i];
+    }
+
+    /**
+     * @param {string} name
+     * @returns {string}
+     */
+    function getExtension(name) {
+        const parts = name.split(".");
+        return parts.length > 1 ? String(parts.pop()).toLowerCase() : "";
+    }
+
+    /**
+     * @param {File | undefined | null} file
+     */
+    function handleFileSelect(file) {
+        if (!file) return;
+
+        const extension = getExtension(file.name);
+
+        if (currentTool === "vtf" && extension !== "vtf") {
+            showStatus("Для этого режима выбери файл VTF.", "error");
+            return;
+        }
+
+        if (currentTool === "mdl" && extension !== "mdl") {
+            showStatus("Для этого режима выбери файл MDL.", "error");
+            return;
+        }
+
+        selectedFile = file;
+
+        if (fileName) fileName.textContent = file.name;
+        if (fileSize) fileSize.textContent = "Размер: " + formatBytes(file.size);
+        if (fileInfo) fileInfo.style.display = "block";
+
+        showStatus("Файл загружен", "success");
+    }
+
+    if (fileInput) {
+        fileInput.onchange = function () {
+            const first = fileInput.files && fileInput.files[0];
+            handleFileSelect(first);
+        };
+    }
+
+    if (dropZone) {
+        dropZone.ondragover = function (e) {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        };
+
+        dropZone.ondragleave = function () {
+            dropZone.classList.remove("dragover");
+        };
+
+        dropZone.ondrop = function (e) {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        };
+    }
+
+    if (convertButton) {
+        convertButton.onclick = async function () {
+            if (!selectedFile) {
+                showStatus("Сначала выберите VTF файл.", "error");
+                return;
+            }
+
+            const format = formatSelect ? formatSelect.value : "png";
+
+            convertButton.disabled = true;
+            convertButton.textContent = "ОБРАБОТКА...";
+
+            try {
+                const imageData = await loadImageData(selectedFile);
+                const blob = await exportImage(imageData, format);
+
+                const outputName = selectedFile.name.replace(/\.[^/.]+$/, "") + "." + format;
+                downloadBlob(blob, outputName);
+
+                showStatus("Конвертация завершена! Файл: " + outputName, "success");
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                showStatus("Ошибка: " + message, "error");
+            } finally {
+                convertButton.disabled = false;
+                convertButton.textContent = "КОНВЕРТИРОВАТЬ";
+            }
+        };
+    }
+
+    /**
+     * @param {any} rawImg
+     * @returns {{ width: number, height: number, data: Uint8ClampedArray }}
+     */
+    function normalizeVtfImage(rawImg) {
+        let img = rawImg;
+        if (img && img.isEncoded && typeof img.decode === "function") {
+            img = img.decode();
+        }
+        if (img && typeof img.convert === "function" && !(img.data instanceof Uint8ClampedArray)) {
+            img = img.convert(Uint8ClampedArray);
+        }
+        if (!img || !img.width || !img.height || !img.data) {
+            throw new Error("Не удалось прочитать пиксели из VTF.");
+        }
+        const rgba = img.data instanceof Uint8ClampedArray
+            ? img.data
+            : new Uint8ClampedArray(img.data);
+        return {
+            width: img.width,
+            height: img.height,
+            data: rgba
+        };
+    }
+
+    /**
+     * @param {File} file
+     * @returns {Promise<ImageData>}
+     */
+    async function loadImageData(file) {
+        const extension = getExtension(file.name);
+
+        if (extension === "vtf") {
+            const buffer = await file.arrayBuffer();
+            /** @type {any} */
+            const VtfLib = await import("./vtf-js/index.js");
+
+            if (!VtfLib || !VtfLib.Vtf || typeof VtfLib.Vtf.decode !== "function") {
+                throw new Error("Не найден декодер VTF.");
+            }
+
+            const vtf = await VtfLib.Vtf.decode(buffer);
+            if (!vtf || !vtf.body || typeof vtf.body.getImage !== "function") {
+                throw new Error("Некорректная структура декодированного VTF.");
+            }
+
+            const rawImg = vtf.body.getImage(0, 0, 0, 0);
+            const normalized = normalizeVtfImage(rawImg);
+
+            return new ImageData(normalized.data, normalized.width, normalized.height);
+        }
+
+        if (extension === "tga") {
+            return decodeTGA(await file.arrayBuffer());
+        }
+
+        if (extension === "png" || extension === "jpg" || extension === "jpeg") {
+            const bitmap = await createImageBitmap(file);
+            const canvas = document.createElement("canvas");
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            if (!ctx) {
+                bitmap.close();
+                throw new Error("Не удалось создать Canvas.");
+            }
+
+            ctx.drawImage(bitmap, 0, 0);
+            bitmap.close();
+
+            return ctx.getImageData(0, 0, canvas.width, canvas.height);
+        }
+
+        throw new Error("Неподдерживаемый формат.");
+    }
+
+    /**
+     * @param {ImageData} imageData
+     * @param {string} format
+     * @returns {Promise<Blob>}
+     */
+    async function exportImage(imageData, format) {
+        if (format === "tga") {
+            return new Blob([encodeTGA(imageData)], { type: "image/x-tga" });
+        }
+
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = imageData.width;
+        tempCanvas.height = imageData.height;
+
+        const tempCtx = tempCanvas.getContext("2d");
+        if (!tempCtx) {
+            throw new Error("Не удалось создать Canvas.");
+        }
+        tempCtx.putImageData(imageData, 0, 0);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = imageData.width;
+        canvas.height = imageData.height;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+            throw new Error("Не удалось создать Canvas.");
+        }
+
+        if (format === "jpg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        ctx.drawImage(tempCanvas, 0, 0);
+
+        const mimeType = format === "jpg" ? "image/jpeg" : "image/png";
+
+        return new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) {
+                if (blob) resolve(blob);
+                else reject(new Error("Не удалось создать изображение."));
+            }, mimeType, 0.92);
+        });
+    }
+
+    /**
+     * @param {ArrayBuffer} buffer
+     * @returns {ImageData}
+     */
+    function decodeTGA(buffer) {
+        const view = new DataView(buffer);
+
+        if (buffer.byteLength < 18) {
+            throw new Error("Файл TGA слишком маленький.");
+        }
+
+        const idLength = view.getUint8(0);
+        const colorMapType = view.getUint8(1);
+        const imageType = view.getUint8(2);
+
+        const width = view.getUint16(12, true);
+        const height = view.getUint16(14, true);
+        const bits = view.getUint8(16);
+        const descriptor = view.getUint8(17);
+
+        if (colorMapType !== 0) {
+            throw new Error("TGA с цветовой картой не поддерживается.");
+        }
+
+        if (imageType !== 2 && imageType !== 10) {
+            throw new Error("Поддерживаются обычные и RLE TGA.");
+        }
+
+        if (bits !== 24 && bits !== 32) {
+            throw new Error("Поддерживаются TGA 24 и 32 бита.");
+        }
+
+        if (!width || !height) {
+            throw new Error("Некорректные размеры TGA.");
+        }
+
+        const bytesPerPixel = bits / 8;
+        const pixelCount = width * height;
+        const output = new Uint8ClampedArray(pixelCount * 4);
+
+        let offset = 18 + idLength;
+        let pixelIndex = 0;
+
+        const topOrigin = (descriptor & 0x20) !== 0;
+        const rightOrigin = (descriptor & 0x10) !== 0;
+
+        /** @returns {number[]} */
+        function readPixel() {
+            if (offset + bytesPerPixel > buffer.byteLength) {
+                throw new Error("Повреждённые данные TGA.");
+            }
+
+            const b = view.getUint8(offset++);
+            const g = view.getUint8(offset++);
+            const r = view.getUint8(offset++);
+            const a = bytesPerPixel === 4 ? view.getUint8(offset++) : 255;
+
+            return [r, g, b, a];
+        }
+
+        /** @param {number[]} px */
+        function writePixel(px) {
+            const x = pixelIndex % width;
+            const y = Math.floor(pixelIndex / width);
+
+            const targetX = rightOrigin ? width - 1 - x : x;
+            const targetY = topOrigin ? y : height - 1 - y;
+            const target = (targetY * width + targetX) * 4;
+
+            output[target] = px[0];
+            output[target + 1] = px[1];
+            output[target + 2] = px[2];
+            output[target + 3] = px[3];
+
+            pixelIndex++;
+        }
+
+        if (imageType === 2) {
+            while (pixelIndex < pixelCount) {
+                writePixel(readPixel());
+            }
+        } else {
+            while (pixelIndex < pixelCount) {
+                if (offset >= buffer.byteLength) {
+                    throw new Error("Повреждённый RLE TGA.");
+                }
+
+                const packet = view.getUint8(offset++);
+                const count = (packet & 0x7F) + 1;
+
+                if (pixelIndex + count > pixelCount) {
+                    throw new Error("Некорректный RLE-пакет TGA.");
+                }
+
+                if (packet & 0x80) {
+                    const px = readPixel();
+                    for (let i = 0; i < count; i++) {
+                        writePixel(px);
+                    }
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        writePixel(readPixel());
+                    }
+                }
+            }
+        }
+
+        return new ImageData(output, width, height);
+    }
+
+    /**
+     * @param {ImageData} imageData
+     * @returns {ArrayBuffer}
+     */
+    function encodeTGA(imageData) {
+        const width = imageData.width;
+        const height = imageData.height;
+
+        if (width > 65535 || height > 65535) {
+            throw new Error("Слишком большое изображение для TGA.");
+        }
+
+        const outBuffer = new ArrayBuffer(18 + width * height * 4);
+        const view = new DataView(outBuffer);
+        const outBytes = new Uint8Array(outBuffer);
+
+        view.setUint8(2, 2);
+        view.setUint16(12, width, true);
+        view.setUint16(14, height, true);
+        view.setUint8(16, 32);
+        view.setUint8(17, 0x28);
+
+        let pos = 18;
+        const pixels = imageData.data;
+        const total = pixels.length;
+
+        for (let i = 0; total > i; i += 4) {
+            outBytes[pos++] = pixels[i + 2];
+            outBytes[pos++] = pixels[i + 1];
+            outBytes[pos++] = pixels[i];
+            outBytes[pos++] = pixels[i + 3];
+        }
+
+        return outBuffer;
+    }
+
+    /**
+     * @param {Blob} blob
+     * @param {string} filename
+     */
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = filename;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function () {
+            URL.revokeObjectURL(url);
+        }, 1000);
+    }
+})();
+</script>
+
+</body>
+</html>
